@@ -147,7 +147,7 @@
       </div>
 
       <div style="background-color: rgba(2,6,23,0.9); padding: 8px 14px; font-size: 11px; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-weight: 500;">
-        <span id="fetchStatusText" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Initializing RAYSTV channels...</span>
+        <span id="fetchStatusText" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Initializing SIVATV channels...</span>
         <button type="button" onclick="reloadCurrentSource()" style="color: #fbbf24; background: none; border: none; cursor: pointer; font-weight: bold; flex-shrink: 0; margin-left: 8px;">↻ Refresh</button>
       </div>
 
@@ -442,7 +442,7 @@
       currentLogoEl.src = channel.logo || getBadgeAvatar(channel.name);
       currentLogoEl.style.display = 'block';
 
-      document.title = `▶ ${channel.name} | RAYSTV by Raysinfosolutions`;
+      document.title = `▶ ${channel.name} | SIVATVGO by SIVASATNETWORK`;
 
       if (hls) {
         hls.destroy();
