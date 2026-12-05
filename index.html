@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <title>SIVATVGO by sivasatnetwork | Boundless Live India & Global TV</title>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='50%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23dc2626'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial, sans-serif' font-weight='900' font-size='38'%3ER%3C/text%3E%3Ccircle cx='52' cy='12' r='6' fill='%2322c55e' stroke='%230f172a' stroke-width='3'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HLS.js for playing .m3u8 live streams -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  
+  <!-- Inline Safety Fallback Stylesheet -->
+  <style>
+    body { height: 100dvh; margin: 0; background-color: #020617; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; align-items: center; justify-content: space-between; background-color: #0f172a; border-bottom: 1px solid #1e293b; padding: 10px 16px; z-index: 20; flex-shrink: 0; }
+    .main-workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+    @media (min-width: 1024px) { .main-workspace { flex-direction: row; } }
+    #playerContainer { width: 100%; aspect-ratio: 16/9; max-height: 36vh; background-color: #000; display: flex; flex-direction: column; justify-content: space-between; position: relative; border-bottom: 1px solid #1e293b; flex-shrink: 0; }
+    @media (min-width: 1024px) { #playerContainer { max-height: none; aspect-ratio: auto; width: 58%; height: 100%; border-bottom: none; border-right: 1px solid #1e293b; } }
+    .sidebar-panel { width: 100%; flex: 1; display: flex; flex-direction: column; background-color: #0f172a; overflow: hidden; min-height: 0; }
+    @media (min-width: 1024px) { .sidebar-panel { width: 42%; } }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .channel-card:focus { outline: 3px solid #f59e0b; }
+    .active-channel { border-color: #f59e0b !important; background-color: rgba(245, 158, 11, 0.22) !important; }
+    .mini-player-mode { height: 120px !important; aspect-ratio: auto !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Compact Top Header -->
+  <header>
+    <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+      <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(to bottom right, #f59e0b, #f97316, #dc2626); flex-shrink: 0;">
+        <span style="font-weight: 900; color: #fff; font-size: 20px;">R</span>
+        <span style="position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background-color: #22c55e; border: 2px solid #0f172a;"></span>
+      </div>
+      <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+        <div style="display: flex; align-items: baseline; gap: 8px;">
+          <h1 style="font-size: 20px; font-weight: 800; margin: 0; background: linear-gradient(to right, #fbbf24, #fb923c, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            RAYS<span style="color: #fff;">TV</span>
+          </h1>
+          <span style="font-size: 11px; color: #94a3b8;">by <span style="color: #fbbf24; font-weight: 600;">Raysinfosolutions</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+      <div class="hidden md:flex" style="background-color: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 12px; align-items: center; gap: 8px;">
+        <span>👁️</span>
+        <strong id="headerVisitorCount" style="color: #fbbf24; font-size: 14px;">...</strong>
+        <span style="font-size: 10px; color: #94a3b8; text-transform: uppercase;">Views</span>
+      </div>
+
+      <span id="channelCount" style="font-size: 12px; background-color: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); padding: 6px 10px; border-radius: 10px; font-weight: 700;">
+        Loading...
+      </span>
+
+      <button type="button" id="favFilterBtn" onclick="toggleFavFilter()" style="background-color: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+        ⭐ Favorites
+      </button>
+
+      <button type="button" onclick="openAddModal()" style="background-color: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
+        + Add
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main-workspace">
+    
+    <!-- Video Player Section -->
+    <div id="playerContainer">
+      <div style="position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; z-index: 10; pointer-events: none; gap: 8px;">
+        <div style="background-color: rgba(15,23,42,0.9); backdrop-filter: blur(8px); padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(51,65,85,0.8); display: flex; align-items: center; gap: 10px; max-width: 70%; pointer-events: auto;">
+          <img id="currentLogo" src="" alt="" style="width: 32px; height: 32px; object-fit: contain; border-radius: 6px; background-color: #1e293b; padding: 2px; display: none; flex-shrink: 0;" />
+          <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+            <p id="currentTitle" style="font-size: 13px; font-weight: bold; color: #fff; margin: 0; overflow: hidden; text-overflow: ellipsis;">Welcome to RAYSTV</p>
+            <p id="currentCategory" style="font-size: 11px; color: #fbbf24; margin: 0; overflow: hidden; text-overflow: ellipsis;">Tap any channel below to watch</p>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-shrink: 0;">
+          <button type="button" onclick="surfChannel(-1)" style="background-color: rgba(15,23,42,0.9); color: #fff; border: 1px solid #334155; padding: 8px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer;">
+            ▲ CH-
+          </button>
+          <button type="button" onclick="surfChannel(1)" style="background-color: rgba(15,23,42,0.9); color: #fff; border: 1px solid #334155; padding: 8px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer;">
+            ▼ CH+
+          </button>
+        </div>
+      </div>
+
+      <video id="videoPlayer" style="width: 100%; height: 100%; object-fit: contain; margin: auto;" controls autoplay playsinline></video>
+      <iframe id="ytPlayer" style="width: 100%; height: 100%; display: none;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+
+      <div id="playerStatus" style="display: none; position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); background-color: rgba(220,38,38,0.95); color: #fff; font-size: 11px; font-weight: 600; padding: 6px 14px; border-radius: 20px; border: 1px solid #f87171; z-index: 20; white-space: nowrap;">
+        ⚠️ Stream offline. Tap ▼ CH+ for next.
+      </div>
+    </div>
+
+    <!-- Channel Browser Panel -->
+    <div class="sidebar-panel">
+      <div style="background-color: rgba(15,23,42,0.95); border-bottom: 1px solid #1e293b; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; z-index: 10;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <select id="playlistSource" style="background-color: #1e293b; color: #fff; font-size: 12px; padding: 9px 10px; border-radius: 10px; border: 1px solid #334155; outline: none; width: 45%; font-weight: 500;">
+            <optgroup label="🔥 Curated & Instant">
+              <option value="FEATURED">⚡ Featured India & Global</option>
+              <option value="BUILTIN_ONLY">⚡ Instant Verified Only</option>
+            </optgroup>
+            <optgroup label="🇮🇳 India & Regional">
+              <option value="https://iptv-org.github.io/iptv/countries/in.m3u">🇮🇳 All India (400+)</option>
+              <option value="https://iptv-org.github.io/iptv/languages/mal.m3u">🌴 Malayalam</option>
+              <option value="https://iptv-org.github.io/iptv/languages/hin.m3u">🇮🇳 Hindi</option>
+              <option value="https://iptv-org.github.io/iptv/languages/tam.m3u">🇮🇳 Tamil</option>
+              <option value="https://iptv-org.github.io/iptv/languages/tel.m3u">🇮🇳 Telugu</option>
+              <option value="https://iptv-org.github.io/iptv/languages/kan.m3u">🇮🇳 Kannada</option>
+            </optgroup>
+            <optgroup label="🌍 International">
+              <option value="https://iptv-org.github.io/iptv/categories/news.m3u">📰 Global News</option>
+              <option value="https://iptv-org.github.io/iptv/categories/movies.m3u">🎬 Global Movies</option>
+              <option value="https://iptv-org.github.io/iptv/categories/music.m3u">🎵 Global Music</option>
+              <option value="https://iptv-org.github.io/iptv/categories/sports.m3u">⚽ Global Sports</option>
+              <option value="https://iptv-org.github.io/iptv/categories/kids.m3u">🧸 Kids & Family</option>
+              <option value="https://iptv-org.github.io/iptv/countries/ae.m3u">🇦🇪 UAE / Gulf</option>
+              <option value="https://iptv-org.github.io/iptv/countries/us.m3u">🇺🇸 USA</option>
+              <option value="https://iptv-org.github.io/iptv/countries/gb.m3u">🇬🇧 UK</option>
+            </optgroup>
+          </select>
+
+          <div style="position: relative; flex: 1;">
+            <input type="text" id="searchInput" placeholder="Search channels..." 
+              style="width: 100%; background-color: #1e293b; color: #fff; font-size: 12px; padding: 9px 28px 9px 12px; border-radius: 10px; border: 1px solid #334155; outline: none; font-weight: 500; box-sizing: border-box;" />
+            <button type="button" id="clearSearchBtn" onclick="clearSearch()" style="display: none; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px;">✕</button>
+          </div>
+
+          <button type="button" id="toggleMiniBtn" onclick="toggleMobileMiniPlayer()" class="lg:hidden" style="background-color: #1e293b; color: #fbbf24; border: 1px solid #334155; padding: 9px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;">
+            ⬆ List
+          </button>
+        </div>
+
+        <div id="categoryPills" class="no-scrollbar" style="display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px;"></div>
+      </div>
+
+      <div style="background-color: rgba(2,6,23,0.9); padding: 8px 14px; font-size: 11px; color: #94a3b8; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; font-weight: 500;">
+        <span id="fetchStatusText" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Initializing RAYSTV channels...</span>
+        <button type="button" onclick="reloadCurrentSource()" style="color: #fbbf24; background: none; border: none; cursor: pointer; font-weight: bold; flex-shrink: 0; margin-left: 8px;">↻ Refresh</button>
+      </div>
+
+      <!-- Channel Grid List -->
+      <div id="channelList" style="flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; min-height: 0;"></div>
+
+      <footer style="background-color: #020617; border-top: 1px solid #1e293b; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #94a3b8; flex-shrink: 0;">
+        <span>Powered by <strong style="color: #fbbf24;">Raysinfosolutions</strong></span>
+        <span style="color: #64748b;">RAYSTV Mobile v2.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal to Add Custom Stream -->
+  <div id="addModal" style="display: none; position: fixed; inset: 0; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 50; padding: 16px;">
+    <div style="background-color: #0f172a; border: 1px solid #334155; border-radius: 20px; max-width: 400px; width: 100%; padding: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+      <h3 style="font-size: 16px; font-weight: bold; color: #fff; margin-top: 0; margin-bottom: 4px;">Add Custom Channel</h3>
+      <p style="font-size: 12px; color: #94a3b8; margin-bottom: 16px;">Add any direct <code>.m3u8</code> link or YouTube Live URL.</p>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <input id="customName" type="text" placeholder="Channel Name (e.g. Asianet News)" style="width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 12px; color: #fff; box-sizing: border-box;" />
+        <input id="customCategory" type="text" placeholder="Category (e.g. Malayalam News)" style="width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 12px; color: #fff; box-sizing: border-box;" />
+        <input id="customUrl" type="text" placeholder="Stream URL (.m3u8 or YouTube Live link)" style="width: 100%; background-color: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 12px; color: #fff; box-sizing: border-box;" />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button type="button" onclick="closeAddModal()" style="padding: 8px 14px; border-radius: 10px; font-size: 12px; background-color: #1e293b; color: #cbd5e1; border: none; cursor: pointer; font-weight: 600;">Cancel</button>
+        <button type="button" onclick="saveCustomChannel()" style="padding: 8px 16px; border-radius: 10px; font-size: 12px; background-color: #f59e0b; color: #020617; border: none; cursor: pointer; font-weight: 800;">Save Channel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const memoryStore = {};
+    function safeGetStorage(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return memoryStore[key] || fallback;
+      }
+    }
+    function safeSetStorage(key, value) {
+      memoryStore[key] = value;
+      try {
+        window.localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    const BUILTIN_CHANNELS = [
+      { name: "Safari TV (Kerala)", category: "Malayalam Infotainment", url: "https://j78dp346yq5r-hls-live.5centscdn.com/safari/live.stream/playlist.m3u8", type: "hls" },
+      { name: "Asianet News Live", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCf8w5m0YsRa8MHQ5bwSGmbw", type: "yt" },
+      { name: "TwentyFour News (24)", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCup3etEdjyF1L3sRbU-rKLw", type: "yt" },
+      { name: "Manorama News Live", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCP0uG-mcMImgKnJz-VjJZmQ", type: "yt" },
+      { name: "Reporter TV Live", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCFx1nseXKTc1Culiu3neeSQ", type: "yt" },
+      { name: "Mathrubhumi News", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCwXrBBZn8c1682W2w3PhG1Q", type: "yt" },
+      { name: "MediaOne TV Live", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UC-f7r46JhLbdHvLP_97593w", type: "yt" },
+      { name: "Kairali News Live", category: "Malayalam News", url: "https://www.youtube.com/embed/live_stream?channel=UCnS2N3p3c9C8B6V5eQ0T9AA", type: "yt" },
+      { name: "NDTV 24x7 Live", category: "India News", url: "https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/master.m3u8", type: "hls" },
+      { name: "NDTV India Hindi", category: "India News", url: "https://ndtvindiaelemarchana.akamaized.net/hls/live/2003679/ndtvindia/master.m3u8", type: "hls" },
+      { name: "India Today HD", category: "India News", url: "https://indiatodaylive.akamaized.net/hls/live/2014320/indiatoday/indiatodaylive/playlist.m3u8", type: "hls" },
+      { name: "DD India Official", category: "India Public", url: "https://www.youtube.com/embed/live_stream?channel=UCGDQNvybfDDeGTf4GtigXaw", type: "yt" },
+      { name: "Sansad TV Live", category: "India Public", url: "https://www.youtube.com/embed/live_stream?channel=UCv01OP9E3H5H5g2aG7aR2Zw", type: "yt" },
+      { name: "9XM Music India", category: "India Music", url: "https://d2q8p4pe5spbak.cloudfront.net/bpk-tv/9XM/9XM.isml/index.m3u8", type: "hls" },
+      { name: "Mastiii TV Music", category: "India Music", url: "https://d35j504z0x2vu2.cloudfront.net/v1/master/0bc8e8376bd8417a1b6761138aa41c26c7309312/mastiii/master.m3u8", type: "hls" },
+      { name: "Al Jazeera English HD", category: "Global News", url: "https://live-hls-web-aje.getaj.net/AJE/index.m3u8", type: "hls" },
+      { name: "DW English (Germany)", category: "Global News", url: "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8", type: "hls" },
+      { name: "France 24 English", category: "Global News", url: "https://f24hls-i.akamaihd.net/hls/live/221193/F24_EN_LO_HLS/master_900.m3u8", type: "hls" },
+      { name: "Sky News International", category: "Global News", url: "https://www.youtube.com/embed/live_stream?channel=UCoMdktPbSTixAyNGwb-UYkQ", type: "yt" },
+      { name: "NASA TV Public HD", category: "Science & Space", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8", type: "hls" },
+      { name: "Red Bull TV Global", category: "Global Sports", url: "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8", type: "hls" }
+    ];
+
+    const video = document.getElementById('videoPlayer');
+    const ytPlayer = document.getElementById('ytPlayer');
+    const playerContainer = document.getElementById('playerContainer');
+    const toggleMiniBtn = document.getElementById('toggleMiniBtn');
+    const channelListEl = document.getElementById('channelList');
+    const playlistSourceEl = document.getElementById('playlistSource');
+    const categoryPillsEl = document.getElementById('categoryPills');
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const channelCountEl = document.getElementById('channelCount');
+    const currentTitleEl = document.getElementById('currentTitle');
+    const currentCategoryEl = document.getElementById('currentCategory');
+    const currentLogoEl = document.getElementById('currentLogo');
+    const playerStatusEl = document.getElementById('playerStatus');
+    const favFilterBtn = document.getElementById('favFilterBtn');
+    const fetchStatusText = document.getElementById('fetchStatusText');
+
+    let allChannels = [...BUILTIN_CHANNELS];
+    let filteredChannels = [...BUILTIN_CHANNELS];
+    let selectedCategory = 'ALL';
+    let currentChannelIndex = -1;
+    let showOnlyFavorites = false;
+    let isMiniPlayer = false;
+    let favorites = safeGetStorage('raystv_favs', []);
+    let hls = null;
+
+    function toggleMobileMiniPlayer() {
+      isMiniPlayer = !isMiniPlayer;
+      playerContainer.classList.toggle('mini-player-mode', isMiniPlayer);
+      toggleMiniBtn.innerHTML = isMiniPlayer ? '⬇ Video' : '⬆ List';
+    }
+
+    function clearSearch() {
+      searchInputEl.value = '';
+      clearSearchBtn.style.display = 'none';
+      renderChannels();
+    }
+
+    function parseM3U(data) {
+      const lines = data.replace(/\r/g, '').split('\n');
+      const channels = [];
+      let current = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line.startsWith('#EXTINF:')) {
+          const commaIndex = line.lastIndexOf(',');
+          const name = commaIndex !== -1 ? line.slice(commaIndex + 1).trim() : 'Live Channel';
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+
+          current = {
+            name: name || 'Live Channel',
+            logo: logoMatch && logoMatch[1] ? logoMatch[1] : '',
+            category: groupMatch && groupMatch[1] ? groupMatch[1].split(';')[0].trim() : 'General',
+            type: 'hls'
+          };
+        } else if (!line.startsWith('#') && (line.startsWith('http://') || line.startsWith('https://'))) {
+          if (!current) {
+            current = { name: 'Channel ' + (channels.length + 1), logo: '', category: 'General', type: 'hls' };
+          }
+          current.url = line;
+          channels.push(current);
+          current = null;
+        }
+      }
+      return channels;
+    }
+
+    async function fetchTextWithFallback(url) {
+      const mirrors = [
+        url,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        `https://thingproxy.freeboard.io/fetch/${url}`
+      ];
+
+      for (const target of mirrors) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const response = await fetch(target, { signal: controller.signal });
+          clearTimeout(timer);
+          if (response.ok) {
+            const text = await response.text();
+            if (text && (text.includes('#EXTM3U') || text.includes('#EXTINF'))) return text;
+          }
+        } catch (err) {}
+      }
+      throw new Error('Playlist unreachable');
+    }
+
+    async function loadPlaylist(sourceValue) {
+      const savedCustom = safeGetStorage('raystv_custom', []);
+      selectedCategory = 'ALL';
+
+      // Always populate with instant channels first so screen is never blank
+      allChannels = [...savedCustom, ...BUILTIN_CHANNELS];
+      populateCategories();
+      renderChannels();
+
+      if (sourceValue === 'BUILTIN_ONLY') {
+        fetchStatusText.textContent = `Showing ${allChannels.length} Instant Verified Channels`;
+        return;
+      }
+
+      const targetUrl = sourceValue === 'FEATURED'
+        ? 'https://iptv-org.github.io/iptv/countries/in.m3u'
+        : sourceValue;
+
+      fetchStatusText.textContent = `Loading remote playlist streams...`;
+
+      try {
+        const text = await fetchTextWithFallback(targetUrl);
+        const m3uChannels = parseM3U(text);
+        if (m3uChannels.length > 0) {
+          allChannels = sourceValue === 'FEATURED'
+            ? [...savedCustom, ...BUILTIN_CHANNELS, ...m3uChannels]
+            : [...savedCustom, ...m3uChannels];
+          fetchStatusText.textContent = `Active: ${allChannels.length} Live Channels Ready`;
+          populateCategories();
+          renderChannels();
+        }
+      } catch (e) {
+        fetchStatusText.textContent = `Active: ${allChannels.length} Instant Channels Ready (Proxy fallback used)`;
+      }
+    }
+
+    function populateCategories() {
+      const categories = ['ALL', ...new Set(allChannels.map(c => c.category).filter(Boolean)).values()];
+      categoryPillsEl.innerHTML = '';
+
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = selectedCategory === cat;
+        btn.style.cssText = `padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: bold; white-space: nowrap; cursor: pointer; transition: all 0.2s; border: 1px solid ${isActive ? '#fbbf24' : '#334155'}; background-color: ${isActive ? '#f59e0b' : '#1e293b'}; color: ${isActive ? '#020617' : '#cbd5e1'};`;
+        btn.textContent = cat === 'ALL' ? `All (${allChannels.length})` : cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          populateCategories();
+          renderChannels();
+        };
+        categoryPillsEl.appendChild(btn);
+      });
+    }
+
+    function getBadgeAvatar(name) {
+      const initials = (name || 'TV').replace(/[^a-zA-Z0-9 ]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'TV';
+      return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e293b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#f59e0b" font-family="Arial, sans-serif" font-weight="bold" font-size="24">${initials}</text></svg>`)}`;
+    }
+
+    function renderChannels() {
+      const search = (searchInputEl.value || '').toLowerCase();
+      clearSearchBtn.style.display = search ? 'block' : 'none';
+
+      filteredChannels = allChannels.filter(c => {
+        const matchesSearch = c.name.toLowerCase().includes(search) || (c.category && c.category.toLowerCase().includes(search));
+        const matchesCat = selectedCategory === 'ALL' || c.category === selectedCategory;
+        const matchesFav = !showOnlyFavorites || favorites.includes(c.url);
+        return matchesSearch && matchesCat && matchesFav;
+      });
+
+      channelCountEl.textContent = `${filteredChannels.length} CH`;
+      channelListEl.innerHTML = '';
+
+      if (filteredChannels.length === 0) {
+        channelListEl.innerHTML = `<div style="text-align: center; color: #94a3b8; padding: 40px 0; font-size: 12px;">No channels match your filter.</div>`;
+        return;
+      }
+
+      filteredChannels.slice(0, 300).forEach((channel, idx) => {
+        const isFav = favorites.includes(channel.url);
+        const isCurrent = currentChannelIndex === idx;
+        const fallbackLogo = getBadgeAvatar(channel.name);
+        const logoSrc = channel.logo || fallbackLogo;
+
+        const card = document.createElement('div');
+        card.tabIndex = 0;
+        card.className = `channel-card ${isCurrent ? 'active-channel' : ''}`;
+        card.style.cssText = `cursor: pointer; background-color: ${isCurrent ? 'rgba(245, 158, 11, 0.2)' : 'rgba(30, 41, 59, 0.85)'}; border: 1px solid ${isCurrent ? '#f59e0b' : 'rgba(51, 65, 85, 0.8)'}; border-radius: 16px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;`;
+        
+        card.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 12px; overflow: hidden; min-width: 0;">
+            <img src="${logoSrc}" alt="" style="width: 44px; height: 44px; border-radius: 10px; object-fit: contain; background-color: #0f172a; padding: 4px; flex-shrink: 0;" />
+            <div style="overflow: hidden; min-width: 0;">
+              <p style="font-size: 14px; font-weight: bold; color: #f1f5f9; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${channel.name}</p>
+              <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+                <span style="font-size: 10px; font-weight: 600; color: #fbbf24; background-color: #0f172a; padding: 2px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${channel.category}</span>
+                ${channel.type === 'yt' ? '<span style="font-size: 9px; background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-weight: bold; flex-shrink: 0;">YT LIVE</span>' : '<span style="font-size: 9px; background-color: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 2px 6px; border-radius: 4px; font-weight: bold; flex-shrink: 0;">LIVE</span>'}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="fav-btn" style="background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0;" title="Favorite">
+            ${isFav ? '⭐' : '☆'}
+          </button>
+        `;
+
+        const imgEl = card.querySelector('img');
+        imgEl.onerror = () => { imgEl.src = fallbackLogo; };
+
+        card.onclick = () => playStream(channel, idx);
+        card.querySelector('.fav-btn').onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(channel.url);
+        };
+
+        channelListEl.appendChild(card);
+      });
+    }
+
+    function playStream(channel, idx) {
+      currentChannelIndex = idx;
+      if (isMiniPlayer) toggleMobileMiniPlayer();
+      renderChannels();
+      playerStatusEl.style.display = 'none';
+      currentTitleEl.textContent = channel.name;
+      currentCategoryEl.textContent = channel.category;
+      currentLogoEl.src = channel.logo || getBadgeAvatar(channel.name);
+      currentLogoEl.style.display = 'block';
+
+      document.title = `▶ ${channel.name} | RAYSTV by Raysinfosolutions`;
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (channel.type === 'yt' || channel.url.includes('youtube.com') || channel.url.includes('youtu.be')) {
+        video.pause();
+        video.style.display = 'none';
+        ytPlayer.style.display = 'block';
+
+        let embedUrl = channel.url;
+        if (embedUrl.includes('watch?v=')) {
+          const videoId = embedUrl.split('watch?v=')[1].split('&')[0];
+          embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1`;
+        } else if (!embedUrl.includes('autoplay=1')) {
+          embedUrl += (embedUrl.includes('?') ? '&' : '?') + 'autoplay=1&playsinline=1';
+        }
+        ytPlayer.src = embedUrl;
+      } else {
+        ytPlayer.src = '';
+        ytPlayer.style.display = 'none';
+        video.style.display = 'block';
+
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+          hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hls.loadSource(channel.url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+          });
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal) {
+              playerStatusEl.style.display = 'block';
+            }
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = channel.url;
+          video.play().catch(() => {});
+        }
+      }
+    }
+
+    function toggleFavorite(url) {
+      if (favorites.includes(url)) {
+        favorites = favorites.filter(u => u !== url);
+      } else {
+        favorites.push(url);
+      }
+      safeSetStorage('raystv_favs', favorites);
+      renderChannels();
+    }
+
+    function toggleFavFilter() {
+      showOnlyFavorites = !showOnlyFavorites;
+      favFilterBtn.style.borderColor = showOnlyFavorites ? '#f59e0b' : '#334155';
+      favFilterBtn.style.backgroundColor = showOnlyFavorites ? 'rgba(245,158,11,0.2)' : '#1e293b';
+      favFilterBtn.style.color = showOnlyFavorites ? '#fde68a' : '#e2e8f0';
+      renderChannels();
+    }
+
+    function surfChannel(direction) {
+      if (filteredChannels.length === 0) return;
+      let nextIdx = currentChannelIndex + direction;
+      if (nextIdx < 0) nextIdx = filteredChannels.length - 1;
+      if (nextIdx >= filteredChannels.length) nextIdx = 0;
+      playStream(filteredChannels[nextIdx], nextIdx);
+    }
+
+    function reloadCurrentSource() {
+      loadPlaylist(playlistSourceEl.value);
+    }
+
+    function openAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+    function closeAddModal() {
+      document.getElementById('addModal').style.display = 'none';
+    }
+    function saveCustomChannel() {
+      const name = document.getElementById('customName').value.trim();
+      const category = document.getElementById('customCategory').value.trim() || 'Custom';
+      const url = document.getElementById('customUrl').value.trim();
+      if (!name || !url) return alert('Please enter both a Channel Name and Stream URL.');
+
+      const isYt = url.includes('youtube.com') || url.includes('youtu.be');
+      const newChan = { name, category, url, logo: '', type: isYt ? 'yt' : 'hls' };
+      const existing = safeGetStorage('raystv_custom', []);
+      existing.unshift(newChan);
+      safeSetStorage('raystv_custom', existing);
+
+      closeAddModal();
+      loadPlaylist(playlistSourceEl.value);
+    }
+
+    async function updateVisitorCounter() {
+      const headerCountEl = document.getElementById('headerVisitorCount');
+      const namespace = 'raysinfosolutions_raystv';
+      const key = 'total_visits';
+
+      try {
+        let alreadyCounted = false;
+        try {
+          alreadyCounted = window.sessionStorage.getItem('raystv_visited') === 'true';
+        } catch (e) {}
+
+        const endpoint = alreadyCounted
+          ? `https://api.counterapi.dev/v1/${namespace}/${key}/`
+          : `https://api.counterapi.dev/v1/${namespace}/${key}/up`;
+
+        const res = await fetch(endpoint);
+        if (res.ok) {
+          const data = await res.json();
+          const formatted = (data.count || 1).toLocaleString();
+          if (headerCountEl) headerCountEl.textContent = formatted;
+          try {
+            window.sessionStorage.setItem('raystv_visited', 'true');
+          } catch (e) {}
+        } else {
+          if (headerCountEl) headerCountEl.textContent = 'Live';
+        }
+      } catch (err) {
+        if (headerCountEl) headerCountEl.textContent = 'Live';
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); surfChannel(1); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); surfChannel(-1); }
+    });
+
+    playlistSourceEl.addEventListener('change', (e) => {
+      currentChannelIndex = -1;
+      loadPlaylist(e.target.value);
+    });
+    searchInputEl.addEventListener('input', renderChannels);
+
+    loadPlaylist(playlistSourceEl.value);
+    updateVisitorCounter();
+  </script>
+
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
