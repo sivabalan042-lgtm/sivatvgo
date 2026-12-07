@@ -178,6 +178,17 @@
     </div>
   </div>
 
+  <div style="display: flex; align-items: center; gap: 4px; pointer-events: auto; flex-shrink: 0;">
+          <button type="button" onclick="surfChannel(-1)" style="background-color: rgba(15,23,42,0.9); color: #fff; border: 1px solid #334155; padding: 3px 5px; border-radius: 10px; font-size: 05px; font-weight: bold; cursor: pointer;">
+            ▲ CH-
+          </button>
+          <button type="button" onclick="surfChannel(1)" style="background-color: rgba(15,23,42,0.9); color: #fff; border: 1px solid #334155; padding: 3px 5px; border-radius: 10px; font-size: 05px; font-weight: bold; cursor: pointer;">
+            ▼ CH+
+          </button>
+        </div>
+      </div>
+
+
   <script>
     const memoryStore = {};
     function safeGetStorage(key, fallback) {
